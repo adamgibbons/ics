@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc'
 import { expect } from 'chai'
 import {
   formatEvent,
@@ -7,6 +8,8 @@ import {
   buildHeader
 } from '../../src/pipeline'
 import {foldLine} from "../../src/utils";
+
+dayjs.extend(utc)
 
 describe('pipeline.formatHeader', () => {
   it('writes default values when no attributes passed', () => {
