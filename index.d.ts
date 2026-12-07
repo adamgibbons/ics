@@ -116,6 +116,7 @@ export type EventAttributes = {
   method?: HeaderAttributes["method"];
   recurrenceRule?: string;
   exclusionDates?: DateTime[];
+  recurrenceId?: DateTime;
   sequence?: number;
   calName?: HeaderAttributes["calName"];
   classification?: classificationType;
