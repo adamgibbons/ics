@@ -1,6 +1,6 @@
 {
   "name": "ics",
-  "version": "3.12.3",
+  "version": "3.12.4",
   "description": "iCal (ics) file generator",
   "exports": {
     "types": "./index.d.ts",
