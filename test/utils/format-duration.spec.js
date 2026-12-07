@@ -1,5 +1,5 @@
 import { expect } from 'chai'
-import { createEvent } from '../src'
+import { createEvent } from '../../src'
 
 describe('duration serialization', () => {
   const cases = [
