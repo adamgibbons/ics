@@ -44,6 +44,11 @@ describe('pipeline.formatHeader', () => {
     const formattedHeader = formatHeader(header)
     expect(formattedHeader).to.contain('X-WR-CALNAME:calName')
   })
+  it('escapes commas and semicolons in the calName', () => {
+    const header = buildHeader({ calName: 'Team, Q1; planning' })
+    const formattedHeader = formatHeader(header)
+    expect(formattedHeader).to.contain('X-WR-CALNAME:Team\\, Q1\\; planning')
+  })
 })
 
 describe('pipeline.formatEvent', () => {
@@ -140,6 +145,11 @@ describe('pipeline.formatEvent', () => {
     const event = buildEvent({ htmlContent: '<!DOCTYPE html><html><body><p>This is<br>test<br>html code.</p></body></html>' })
     const formattedEvent = formatEvent(event)
     expect(formattedEvent).to.contain(`X-ALT-DESC;FMTTYPE=text/html:<!DOCTYPE html><html><body><p>This is<br>test<\r\n\tbr>html code.</p></body></html>`)
+  })
+  it('escapes commas, semicolons and backslashes in html content', () => {
+    const event = buildEvent({ htmlContent: '<p style="color:red;margin:0">a, b \\ c</p>' })
+    const formattedEvent = formatEvent(event)
+    expect(formattedEvent).to.contain('X-ALT-DESC;FMTTYPE=text/html:<p style="color:red\\;margin:0">a\\, b \\\\ c</p>')
   })
   it('writes a sequence', () => {
     const event = buildEvent({ sequence: 8 })

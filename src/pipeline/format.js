@@ -26,7 +26,7 @@ export function formatHeader(attributes = {}) {
   icsFormat += 'CALSCALE:GREGORIAN\r\n'
   icsFormat += foldLine(`PRODID:${encodeNewLines(formatText(productId))}`) + '\r\n'
   icsFormat += method ? (foldLine(`METHOD:${encodeNewLines(method)}`) + '\r\n') : ''
-  icsFormat += calName ? (foldLine(`X-WR-CALNAME:${encodeNewLines(calName)}`) + '\r\n') : ''
+  icsFormat += calName ? (foldLine(`X-WR-CALNAME:${encodeNewLines(formatText(calName))}`) + '\r\n') : ''
   icsFormat += `X-PUBLISHED-TTL:PT1H\r\n`
 
   return icsFormat
@@ -99,7 +99,7 @@ export function formatEvent(attributes = {}) {
   icsFormat += classification ? (foldLine(`CLASS:${encodeNewLines(classification)}`) + '\r\n') : ''
   icsFormat += created ? ('CREATED:' + encodeNewLines(formatDate(created)) + '\r\n') : ''
   icsFormat += lastModified ? ('LAST-MODIFIED:' + encodeNewLines(formatDate(lastModified)) + '\r\n') : ''
-  icsFormat += htmlContent ? (foldLine(`X-ALT-DESC;FMTTYPE=text/html:${encodeNewLines(htmlContent)}`) + '\r\n') : ''
+  icsFormat += htmlContent ? (foldLine(`X-ALT-DESC;FMTTYPE=text/html:${encodeNewLines(formatText(htmlContent))}`) + '\r\n') : ''
   if (attendees) {
     attendees.forEach((attendee) => {
       icsFormat += foldLine(`ATTENDEE;${encodeNewLines(setContact(attendee))}`) + '\r\n'
