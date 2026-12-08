@@ -212,6 +212,34 @@ describe('.validateHeaderAndEvent', () => {
       expect(res).to.be.null
     })
 
+    it('attendee partstat, role, cutype and scheduleAgent as parameter tokens only', () => {
+      const event = (attendee) => ({
+        title: 'foo',
+        uid: 'foo',
+        start: [2018, 12, 1, 10, 30],
+        attendees: [{name: 'Adam', email: 'adam@example.com', ...attendee}]
+      })
+
+      expect(validateHeaderAndEvent(event({
+        role: 'X-CUSTOM-ROLE', partstat: 'NEEDS-ACTION', cutype: 'individual', scheduleAgent: 'SERVER'
+      })).error).to.be.null
+      expect(validateHeaderAndEvent(event({ scheduleAgent: 'X-CUSTOM' })).error).to.be.null
+      expect(validateHeaderAndEvent(event({ role: '' })).error).to.be.null
+
+      const {errors} = validateHeaderAndEvent(event({
+        role: 'A;B',
+        partstat: 'ACCEPTED:mailto:attacker@example.com',
+        cutype: '"INDIVIDUAL"',
+        scheduleAgent: 'SERVER;X-INJECTED=1'
+      })).error
+      expect(errors).to.include('attendees[0].role must contain only letters, digits and hyphens')
+      expect(errors).to.include('attendees[0].partstat must contain only letters, digits and hyphens')
+      expect(errors).to.include('attendees[0].cutype must contain only letters, digits and hyphens')
+      expect(errors).to.include('attendees[0].scheduleAgent must contain only letters, digits and hyphens')
+
+      expect(validateHeaderAndEvent(event({ role: 'REQ PARTICIPANT' })).error).not.to.be.null
+    })
+
     it('organizer and attendee emails with non-ASCII characters', () => {
       expect(validateHeaderAndEvent({
         title: 'foo',
