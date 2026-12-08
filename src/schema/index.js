@@ -51,15 +51,25 @@ const durationSchema = yup.object().shape({
   seconds: yup.number()
 }).noUnknown()
 
+// ROLE, PARTSTAT, CUTYPE (RFC 5545) and SCHEDULE-AGENT (RFC 6638) are unquoted
+// iana-token / x-name values, so they are written as-is. Restrict them to token
+// characters so a value can't inject `;` (extra parameters) or `:` (a
+// different cal-address).
+const paramTokenSchema = yup.string().matches(/^[A-Za-z0-9-]+$/, {
+  name: 'paramToken',
+  message: '${path} must contain only letters, digits and hyphens',
+  excludeEmptyString: true
+})
+
 const contactSchema = yup.object().shape({
   name: yup.string(),
   email: emailSchema,
   rsvp: yup.boolean(),
   dir: yup.string().matches(urlRegex),
-  partstat: yup.string(),
-  role: yup.string(),
-  scheduleAgent: yup.string().matches(/^(SERVER|CLIENT|NONE)$/),
-  cutype: yup.string(),
+  partstat: paramTokenSchema,
+  role: paramTokenSchema,
+  scheduleAgent: paramTokenSchema,
+  cutype: paramTokenSchema,
   xNumGuests: yup.number()
 }).noUnknown()
 
