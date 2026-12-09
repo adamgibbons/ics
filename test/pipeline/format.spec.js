@@ -280,6 +280,28 @@ describe('pipeline.formatEvent', () => {
     })
     expect(formattedEvent).to.contain(foldLine('ORGANIZER;DIR="test-dir-value";SENT-BY="MAILTO:test@example.com";CN="Adam Gibbons":MAILTO:adam@example.com'))
   })
+  it('encodes organizer and attendee parameter values with RFC 6868', () => {
+    const formattedEvent = formatEvent({
+      productId: 'productId',
+      method: 'method',
+      uid: 'uid',
+      timestamp: 'timestamp',
+      description: 'Say "hi"\nto Ann',
+      organizer: {
+        name: 'Ann "Annie" Lee\nSales',
+        email: 'ann@example.com',
+        dir: 'https://example.com/?q="ann"^1',
+        sentBy: 'a^b@example.com'
+      },
+      attendees: [
+        {name: 'Bob "B" Ray\nOps', email: 'bob@example.com'}
+      ]
+    })
+    expect(formattedEvent).to.contain(foldLine(`ORGANIZER;DIR="https://example.com/?q=^'ann^'^^1";SENT-BY="MAILTO:a^^b@example.com";CN="Ann ^'Annie^' Lee^nSales":MAILTO:ann@example.com`))
+    expect(formattedEvent).to.contain(`ATTENDEE;CN="Bob ^'B^' Ray^nOps":mailto:bob@example.com`)
+    // TEXT property values keep the RFC 5545 backslash escaping
+    expect(formattedEvent).to.contain('DESCRIPTION:Say "hi"\\nto Ann')
+  })
   it('writes an alarm', () => {
     const formattedEvent = formatEvent({
       productId: 'productId',
