@@ -11,7 +11,7 @@
   "scripts": {
     "start": "TZ=utc mocha --require @babel/register --watch --recursive",
     "test": "TZ=utc mocha --require @babel/register --recursive",
-    "build": "rm -r dist; gulp build"
+    "build": "rm -rf dist && gulp build"
   },
   "repository": {
     "type": "git",
@@ -35,15 +35,14 @@
   },
   "homepage": "https://github.com/adamgibbons/ics",
   "devDependencies": {
-    "@babel/core": "^7.6.2",
-    "@babel/preset-env": "^7.23.2",
-    "@babel/register": "^7.6.2",
-    "chai": "^4.2.0",
-    "dayjs": "^1.8.33",
-    "gulp": "^5.0.0",
+    "@babel/core": "^7.29.17",
+    "@babel/preset-env": "^7.29.17",
+    "@babel/register": "^7.29.17",
+    "chai": "^4.5.0",
+    "dayjs": "^1.11.23",
+    "gulp": "^5.0.1",
     "gulp-babel": "^8.0.0",
-    "mocha": "^11.3.0",
-    "yargs-parser": ">=13.1.2"
+    "mocha": "^12.0.3"
   },
   "dependencies": {
     "nanoid": "^3.1.23",
@@ -53,5 +52,11 @@
   "files": [
     "dist/",
     "index.d.ts"
-  ]
+  ],
+  "overrides": {
+    "mocha": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
+    }
+  }
 }

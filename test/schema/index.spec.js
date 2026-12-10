@@ -10,7 +10,7 @@ describe('.validateHeaderAndEvent', () => {
         start: [NaN, 12, 1]
       }).error
       expect(
-        errors.some((p) => p.match(/start\["0"\] must be a `number` type/))
+        errors.some((p) => p.match(/start\[("?)0\1\] must be a `number` type/))
       ).to.be.true
     })
   })
