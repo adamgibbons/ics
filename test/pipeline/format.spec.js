@@ -372,4 +372,24 @@ describe('pipeline.formatEvent', () => {
     const result = formatEvent(event);
     expect(result).to.contain("RECURRENCE-ID:20230515T100000Z");
   });
+  it('writes all-day exclusion dates and recurrence ID as dates', () => {
+    const event = buildEvent({ start: [2024, 1, 8], recurrenceRule: 'FREQ=WEEKLY', exclusionDates: [[2024, 1, 15], [2024, 1, 22]], recurrenceId: [2024, 1, 29] })
+    const formattedEvent = formatEvent(event)
+    expect(formattedEvent).to.contain('EXDATE;VALUE=DATE:20240115,20240122\r\n')
+    expect(formattedEvent).to.contain('RECURRENCE-ID;VALUE=DATE:20240129\r\n')
+  })
+  it('writes exclusion dates and recurrence ID as floating when the start is floating', () => {
+    ['startOutputType', 'startType'].forEach((key) => {
+      const event = buildEvent({ start: [2024, 1, 8, 10, 0], [key]: 'local', exclusionDates: [[2024, 1, 15, 10, 0]], recurrenceId: [2024, 1, 22, 10, 0] })
+      const formattedEvent = formatEvent(event)
+      expect(formattedEvent).to.contain('EXDATE:20240115T100000\r\n')
+      expect(formattedEvent).to.contain('RECURRENCE-ID:20240122T100000\r\n')
+    })
+  })
+  it('writes date-time exclusion dates and recurrence ID in UTC when the start is UTC', () => {
+    const event = buildEvent({ start: Date.UTC(2024, 0, 8, 10), startOutputType: 'utc', exclusionDates: [Date.UTC(2024, 0, 15, 10)], recurrenceId: Date.UTC(2024, 0, 22, 10) })
+    const formattedEvent = formatEvent(event)
+    expect(formattedEvent).to.contain('EXDATE:20240115T100000Z\r\n')
+    expect(formattedEvent).to.contain('RECURRENCE-ID:20240122T100000Z\r\n')
+  })
 })
