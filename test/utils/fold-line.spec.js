@@ -4,7 +4,7 @@ import { foldLine } from '../../src/utils'
 describe('utils.foldLine', () => {
   [
     {
-      name: 'fold a line with emoji', 
+      name: 'fold a line with emoji',
       line: 'some text some text some text some text some text some text some text🍅🍅🍅🍅',
       expected: 'some text some text some text some text some text some text some text🍅\r\n\t🍅🍅🍅'
     },
