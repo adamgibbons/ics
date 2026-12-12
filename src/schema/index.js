@@ -75,7 +75,7 @@ const contactSchema = yup.object().shape({
 
 const organizerSchema = yup.object().shape({
   name: yup.string(),
-  email: emailSchema,
+  email: emailSchema.required(),
   dir: yup.string(),
   sentBy: yup.string()
 }).noUnknown()
@@ -123,7 +123,7 @@ const eventShape = {
   status: yup.string().matches(/^(TENTATIVE|CANCELLED|CONFIRMED)$/i),
   categories: yup.array().of(yup.string()),
   organizer: organizerSchema,
-  attendees: yup.array().of(contactSchema),
+  attendees: yup.array().of(contactSchema.shape({ email: emailSchema.required() })),
   alarms: yup.array().of(alarmSchema),
   recurrenceRule: yup.string(),
   busyStatus: yup.string().matches(/^(TENTATIVE|FREE|BUSY|OOF)$/i),

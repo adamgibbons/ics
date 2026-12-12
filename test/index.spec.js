@@ -17,6 +17,30 @@ describe('ics', () => {
       expect(event2.error).to.exist
     })
 
+    it('rejects an organizer or attendee without an email address', () => {
+      const { error, value } = createEvent({
+        ...validAttributes,
+        organizer: { name: 'Sam' },
+        attendees: [{ email: 'alex@example.com' }, { email: '' }]
+      })
+
+      expect(value).to.be.null
+      expect(error.errors).to.include('organizer.email is a required field')
+      expect(error.errors).to.include('attendees[1].email is a required field')
+    })
+
+    it('accepts an organizer and attendee with only an email address', () => {
+      const { error, value } = createEvent({
+        ...validAttributes,
+        organizer: { email: 'sam@example.com' },
+        attendees: [{ email: 'alex@example.com' }]
+      })
+
+      expect(error).to.be.null
+      expect(value).to.contain(':MAILTO:sam@example.com')
+      expect(value).to.contain(':mailto:alex@example.com')
+    })
+
     it('returns an error when passed an empty object', (done) => {
       createEvent({}, (error, success) => {
         expect(error.name).to.equal('ValidationError')

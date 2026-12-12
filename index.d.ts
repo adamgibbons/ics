@@ -45,7 +45,7 @@ export type ParticipationType =
 
 export type Person = {
   name?: string;
-  email?: string;
+  email: string;
   dir?: string;
 };
 
