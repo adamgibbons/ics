@@ -118,7 +118,10 @@ const eventShape = {
   endOutputType: yup.string().matches(/^(utc|local)$/),
   description: yup.string(),
   url: yup.string().matches(urlRegex),
-  geo: yup.object().shape({lat: yup.number(), lon: yup.number()}),
+  geo: yup.object().shape({
+    lat: yup.number().required().min(-90).max(90),
+    lon: yup.number().required().min(-180).max(180)
+  }),
   location: yup.string(),
   status: yup.string().matches(/^(TENTATIVE|CANCELLED|CONFIRMED)$/i),
   categories: yup.array().of(yup.string()),
