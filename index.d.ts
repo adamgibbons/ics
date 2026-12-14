@@ -120,6 +120,7 @@ export type EventAttributes = {
   sequence?: number;
   calName?: HeaderAttributes["calName"];
   classification?: classificationType;
+  timestamp?: DateTime;
   created?: DateTime;
   lastModified?: DateTime;
   htmlContent?: string;
