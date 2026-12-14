@@ -167,6 +167,14 @@ describe('pipeline.formatEvent', () => {
     expect(formattedEvent).to.contain('DESCRIPTION:colon: semi\\; comma\\, period. slash\\\\')
     expect(formattedEvent).to.contain('SUMMARY:colon: semi\\; comma\\, period. slash\\\\')
   })
+  it('escapes line breaks of every kind in text types', () => {
+    const event = buildEvent({ title: 'a\rb', description: 'a\r\nb\rc\nd', location: 'a\rb' })
+    const formattedEvent = formatEvent(event)
+    expect(formattedEvent).to.contain('SUMMARY:a\\nb\r\n')
+    expect(formattedEvent).to.contain('DESCRIPTION:a\\nb\\nc\\nd\r\n')
+    expect(formattedEvent).to.contain('LOCATION:a\\nb\r\n')
+    expect(formattedEvent.replace(/\r\n/g, '')).to.not.match(/[\r\n]/)
+  })
   it('folds a long description', () => {
     const event = buildEvent({ description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.' })
     const formattedEvent = formatEvent(event)
