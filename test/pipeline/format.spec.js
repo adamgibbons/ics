@@ -197,6 +197,11 @@ describe('pipeline.formatEvent', () => {
     const formattedEvent = formatEvent(event)
     expect(formattedEvent).to.contain('CATEGORIES:boulder,running')
   })
+  it('omits empty categories', () => {
+    const event = buildEvent({ categories: [] })
+    const formattedEvent = formatEvent(event)
+    expect(formattedEvent).not.to.contain('CATEGORIES')
+  })
   it('escapes commas and semicolons in categories', () => {
     const event = buildEvent({ categories: ['work', 'q1, planning', 'sync;weekly'] })
     const formattedEvent = formatEvent(event)
@@ -359,6 +364,16 @@ describe('pipeline.formatEvent', () => {
       ]
     })
     expect(formattedEvent).to.contain('EXDATE:20000620T010000Z,20000621T010000Z')
+  })
+  it('omits empty exclusion dates', () => {
+    const formattedEvent = formatEvent({
+      productId: 'productId',
+      method: 'method',
+      uid: 'uid',
+      timestamp: 'timestamp',
+      exclusionDates: []
+    })
+    expect(formattedEvent).not.to.contain('EXDATE')
   })
   it("writes recurrence ID", () => {
     const event = {
