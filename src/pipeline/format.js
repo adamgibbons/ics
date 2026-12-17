@@ -106,14 +106,14 @@ export function formatEvent(attributes = {}) {
     })
   }
   icsFormat += recurrenceRule ? foldLine(`RRULE:${encodeNewLines(recurrenceRule)}`) + '\r\n' : ''
-  icsFormat += exclusionDates ? foldLine(`EXDATE:${encodeNewLines(exclusionDates.map((a) => formatDate(a)).join(','))}`) + '\r\n': ''
+  icsFormat += exclusionDates ? foldLine(`EXDATE${exclusionDates.every((a) => a.length === 3) ? ";VALUE=DATE" : ""}:${encodeNewLines(exclusionDates.map((a) => formatDate(a, startOutputType || startType)).join(','))}`) + '\r\n': ''
   icsFormat += duration ? foldLine(`DURATION:${formatDuration(duration)}`) + '\r\n' : ''
   if (alarms) {
     alarms.forEach((alarm) => {
       icsFormat += setAlarm(alarm)
     })
   }
-  icsFormat += recurrenceId ? foldLine(`RECURRENCE-ID:${encodeNewLines(formatDate(recurrenceId))}`) + "\r\n" : "";
+  icsFormat += recurrenceId ? foldLine(`RECURRENCE-ID${recurrenceId.length === 3 ? ";VALUE=DATE" : ""}:${encodeNewLines(formatDate(recurrenceId, startOutputType || startType))}`) + "\r\n" : "";
 
   icsFormat += `END:VEVENT\r\n`
 
