@@ -85,21 +85,47 @@ describe('.validateHeaderAndEvent', () => {
         uid: 'foo',
         start: [2018, 12, 1, 10, 30],
         geo: 'abc'
-      }).error.name === 'ValidationError')
+      }).error.name).to.equal('ValidationError')
 
       expect(validateHeaderAndEvent({
         title: 'foo',
         uid: 'foo',
         start: [2018, 12, 1, 10, 30],
         geo: {lat: 'thing', lon: 32.1},
-      }).error.name === 'ValidationError')
+      }).error.name).to.equal('ValidationError')
 
-      expect(validateHeaderAndEvent({
-        title: 'foo',
-        uid: 'foo',
-        start: [2018, 12, 1, 10, 30],
-        geo: {lat: 13.23, lon: 32.1},
-      }).value.geo).to.exist
+      for (const badGeo of [
+        {},
+        { lat: 13.23 },
+        { lon: 32.1 },
+        { lat: Infinity, lon: 0 },
+        { lat: NaN, lon: 0 },
+        { lat: 90.1, lon: 0 },
+        { lat: -90.1, lon: 0 },
+        { lat: 0, lon: 180.1 },
+        { lat: 0, lon: -180.1 },
+      ]) {
+        expect(validateHeaderAndEvent({
+          title: 'foo',
+          uid: 'foo',
+          start: [2018, 12, 1, 10, 30],
+          geo: badGeo,
+        }).error.name).to.equal('ValidationError')
+      }
+
+      for (const goodGeo of [
+        { lat: 13.23, lon: 32.1 },
+        { lat: 0, lon: 0 },
+        { lat: -90, lon: 180 },
+        { lat: 90, lon: -180 },
+      ]) {
+        expect(validateHeaderAndEvent({
+          title: 'foo',
+          uid: 'foo',
+          start: [2018, 12, 1, 10, 30],
+          geo: goodGeo,
+        }).value.geo).to.deep.equal(goodGeo)
+      }
     })
     it('location', () => {
       const {errors} = validateHeaderAndEvent({
