@@ -285,6 +285,28 @@ describe('pipeline.formatEvent', () => {
     })
     expect(formattedEvent).to.contain(foldLine('ORGANIZER;DIR="test-dir-value";SENT-BY="MAILTO:test@example.com";CN="Adam Gibbons":MAILTO:adam@example.com'))
   })
+  it('encodes organizer and attendee parameter values with RFC 6868', () => {
+    const formattedEvent = formatEvent({
+      productId: 'productId',
+      method: 'method',
+      uid: 'uid',
+      timestamp: 'timestamp',
+      description: 'Say "hi"\nto Ann',
+      organizer: {
+        name: 'Ann "Annie" Lee\nSales',
+        email: 'ann@example.com',
+        dir: 'https://example.com/?q="ann"^1',
+        sentBy: 'a^b@example.com'
+      },
+      attendees: [
+        {name: 'Bob "B" Ray\nOps', email: 'bob@example.com'}
+      ]
+    })
+    expect(formattedEvent).to.contain(foldLine(`ORGANIZER;DIR="https://example.com/?q=^'ann^'^^1";SENT-BY="MAILTO:a^^b@example.com";CN="Ann ^'Annie^' Lee^nSales":MAILTO:ann@example.com`))
+    expect(formattedEvent).to.contain(`ATTENDEE;CN="Bob ^'B^' Ray^nOps":mailto:bob@example.com`)
+    // TEXT property values keep the RFC 5545 backslash escaping
+    expect(formattedEvent).to.contain('DESCRIPTION:Say "hi"\\nto Ann')
+  })
   it('writes an alarm', () => {
     const formattedEvent = formatEvent({
       productId: 'productId',
@@ -387,4 +409,44 @@ describe('pipeline.formatEvent', () => {
     const result = formatEvent(event);
     expect(result).to.contain("RECURRENCE-ID:20230515T100000Z");
   });
+  it('writes all-day exclusion dates and recurrence ID as dates', () => {
+    const event = buildEvent({ start: [2024, 1, 8], recurrenceRule: 'FREQ=WEEKLY', exclusionDates: [[2024, 1, 15], [2024, 1, 22]], recurrenceId: [2024, 1, 29] })
+    const formattedEvent = formatEvent(event)
+    expect(formattedEvent).to.contain('EXDATE;VALUE=DATE:20240115,20240122\r\n')
+    expect(formattedEvent).to.contain('RECURRENCE-ID;VALUE=DATE:20240129\r\n')
+  })
+  it('writes exclusion dates and recurrence ID as floating when the start is floating', () => {
+    ['startOutputType', 'startType'].forEach((key) => {
+      const event = buildEvent({ start: [2024, 1, 8, 10, 0], [key]: 'local', exclusionDates: [[2024, 1, 15, 10, 0]], recurrenceId: [2024, 1, 22, 10, 0] })
+      const formattedEvent = formatEvent(event)
+      expect(formattedEvent).to.contain('EXDATE:20240115T100000\r\n')
+      expect(formattedEvent).to.contain('RECURRENCE-ID:20240122T100000\r\n')
+    })
+  })
+  it('writes date-time exclusion dates and recurrence ID in UTC when the start is UTC', () => {
+    const event = buildEvent({ start: Date.UTC(2024, 0, 8, 10), startOutputType: 'utc', exclusionDates: [Date.UTC(2024, 0, 15, 10)], recurrenceId: Date.UTC(2024, 0, 22, 10) })
+    const formattedEvent = formatEvent(event)
+    expect(formattedEvent).to.contain('EXDATE:20240115T100000Z\r\n')
+    expect(formattedEvent).to.contain('RECURRENCE-ID:20240122T100000Z\r\n')
+  })
+  it('reads exclusion dates and recurrence ID with startInputType, like the start', () => {
+    // Under TZ=utc, local and UTC input are the same instant, so use a zone where they differ
+    const originalTZ = process.env.TZ
+    process.env.TZ = 'Asia/Seoul'
+    try {
+      [
+        { startOutputType: 'utc', start: '20240108T100000Z', exdate: '20240115T100000Z', recurrenceId: '20240122T100000Z' },
+        { startOutputType: 'local', start: '20240108T190000', exdate: '20240115T190000', recurrenceId: '20240122T190000' }
+      ].forEach((expected) => {
+        const event = buildEvent({ start: [2024, 1, 8, 10, 0], startInputType: 'utc', startOutputType: expected.startOutputType, exclusionDates: [[2024, 1, 15, 10, 0]], recurrenceId: [2024, 1, 22, 10, 0] })
+        const formattedEvent = formatEvent(event)
+        expect(formattedEvent).to.contain(`DTSTART:${expected.start}\r\n`)
+        expect(formattedEvent).to.contain(`EXDATE:${expected.exdate}\r\n`)
+        expect(formattedEvent).to.contain(`RECURRENCE-ID:${expected.recurrenceId}\r\n`)
+      })
+    } finally {
+      if (originalTZ === undefined) delete process.env.TZ
+      else process.env.TZ = originalTZ
+    }
+  })
 })

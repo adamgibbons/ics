@@ -43,6 +43,15 @@ describe('ics', () => {
       const event2Id = uidRegex.exec(event2.value)[1];
       expect(event1Id).to.not.equal(event2Id);
     });
+
+    it('writes the supplied event timestamp to DTSTAMP', () => {
+      const { error, value } = createEvent({
+        ...validAttributes,
+        timestamp: Date.UTC(2024, 0, 10, 8, 30, 45)
+      })
+      expect(error).to.be.null
+      expect(value.split('\r\n')).to.include('DTSTAMP:20240110T083045Z')
+    })
   })
 
   describe('.createEvents', () => {

@@ -24,7 +24,7 @@ describe('utils.setAlarm', () => {
       `ACTION:AUDIO`,
       `REPEAT:5`,
       `DESCRIPTION:Foo`,
-      `DURATION:P1W15DT3H4M50S`,
+      `DURATION:P22DT3H4M50S`,
       `ATTACH;FMTTYPE=audio/basic:ftp://example.com/pub/sounds/bell-01.aud`,
       `TRIGGER;VALUE=DATE-TIME:19970217T063000Z`,
       `SUMMARY:Bar baz`,

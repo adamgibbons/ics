@@ -65,6 +65,16 @@ describe('utils.setContact', () => {
     expect(setContact(contact2))
     .to.equal('RSVP=TRUE;DIR="https://example.com/contacts/adam";CN="Adam Gibbons":mailto:adam@example.com')
   })
+  it('set a contact with quotes, carets and line breaks in its parameters', () => {
+    const contact = {
+      name: 'Ann "Annie" Lee\nSales ^ Ops',
+      email: 'ann@example.com',
+      dir: 'https://example.com/contacts?q="ann"'
+    }
+
+    expect(setContact(contact))
+    .to.equal(`DIR="https://example.com/contacts?q=^'ann^'";CN="Ann ^'Annie^' Lee^nSales ^^ Ops":mailto:ann@example.com`)
+  })
   it('set a contact with cutype and guests', () => {
     const contact = { name: 'm-vinc', email: 'vinc@example.com' }
     const contactCuGuests = Object.assign({ cutype: 'INDIVIDUAL', xNumGuests: 0 }, contact)
