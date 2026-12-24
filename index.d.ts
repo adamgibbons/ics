@@ -71,6 +71,7 @@ export type Alarm = {
   action?: ActionType;
   description?: string;
   summary?: string;
+  attendee?: Attendee;
   duration?: DurationObject;
   trigger?: DurationObject | DateTime;
   repeat?: number;
