@@ -4,6 +4,7 @@ import encodeNewLines from './encode-new-lines'
 import setSummary from './set-summary'
 import setDescription from './set-description'
 import formatDuration from './format-duration'
+import setContact from './set-contact'
 
 function setTrigger (trigger) {
   let formattedString = ''
@@ -30,7 +31,8 @@ export default function setAlarm(attributes = {}) {
     attach,
     attachType,
     trigger,
-    summary
+    summary,
+    attendee
   } = attributes
 
   let formattedString = 'BEGIN:VALARM\r\n'
@@ -42,6 +44,8 @@ export default function setAlarm(attributes = {}) {
   formattedString += attach ? foldLine(encodeNewLines(`ATTACH;${attachInfo}:${attach}`)) + '\r\n' : ''
   formattedString += trigger ? (setTrigger(trigger)) : ''
   formattedString += summary ? (foldLine(`SUMMARY:${encodeNewLines(setSummary(summary))}`) + '\r\n') : ''
+  // RFC 5545 allows ATTENDEE only in email alarms, and its value is the address
+  formattedString += setAction(action) === 'EMAIL' && attendee?.email ? foldLine(`ATTENDEE;${encodeNewLines(setContact(attendee))}`) + '\r\n' : ''
   formattedString += 'END:VALARM\r\n'
 
   return formattedString
