@@ -43,6 +43,23 @@ describe('utils.setAlarm', () => {
     expect(alarm).to.contain('DESCRIPTION:Buy milk\\, eggs\\; pay \\\\ now')
     expect(alarm).to.contain('SUMMARY:A\\; B\\, C')
   })
+
+  it('sets the attendee of an email alarm, folding a long line', () => {
+    const alarm = setAlarm({
+      action: 'email',
+      trigger: [1997, 2, 17, 6, 30],
+      attendee: { name: 'Bob', email: 'a.rather.long.mailbox.name.for.folding@subdomain.example.com' }
+    })
+    const line = 'ATTENDEE;CN="Bob":mailto:a.rather.long.mailbox.name.for.folding@subdomain.example.com'
+    expect(alarm).to.contain(`\r\n${line.slice(0, 75)}\r\n\t${line.slice(75)}\r\nEND:VALARM`)
+  })
+
+  it('leaves out an attendee without an email or on a non-email alarm', () => {
+    const alarm = setAlarm({ action: 'email', trigger: [1997, 2, 17, 6, 30], attendee: { name: 'Bob' } })
+    expect(alarm).not.to.contain('ATTENDEE')
+    const display = setAlarm({ action: 'display', trigger: [1997, 2, 17, 6, 30], attendee: { email: 'bob@example.com' } })
+    expect(display).not.to.contain('ATTENDEE')
+  })
 })
 
 // BEGIN:VALARM
