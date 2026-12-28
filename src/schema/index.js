@@ -15,8 +15,9 @@ const emailSchema = yup.string().matches(emailRegex, {
   excludeEmptyString: true
 })
 
-// month, day, hour, minute, second, keyed by position in a date array
-const dateRanges = { 1: [1, 12], 2: [1, 31], 3: [0, 23], 4: [0, 60], 5: [0, 60] }
+// month, day, hour, minute, second, keyed by position in a date array.
+// Second 60 is a leap second (RFC 5545 3.3.12).
+const dateRanges = { 1: [1, 12], 2: [1, 31], 3: [0, 23], 4: [0, 59], 5: [0, 60] }
 
 const dateTimeSchema = ({ required }) => yup.lazy((value) => {
   if (typeof value === 'number') {
@@ -29,7 +30,7 @@ const dateTimeSchema = ({ required }) => yup.lazy((value) => {
     return yup.mixed().oneOf([undefined])
   }
 
-  return yup.array().required().min(3).max(7).of(yup.number().integer()).test(function (date) {
+  return yup.array().required().min(3).max(6).of(yup.number().integer()).test(function (date) {
     // checked by position here: yup.lazy() does not tell an item its index
     for (const [i, [min, max]] of Object.entries(dateRanges)) {
       const n = date?.[i]

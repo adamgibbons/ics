@@ -3,13 +3,6 @@ import { validateHeaderAndEvent } from '../../src/schema'
 
 describe('.validateHeaderAndEvent', () => {
   describe('must have one and only one occurrence of', () => {
-    it('checks each date part against its own position, even when the value repeats', () => {
-      for (const start of [[2026, 12, 24, 24, 0], [2026, 12, 31, 31, 0], [2026, 12, 25, 12, 2026]]) {
-        const {error} = validateHeaderAndEvent({ start })
-        expect(error.errors.some(p => /^start\[[34]\] must be between/.test(p))).to.be.true
-      }
-    })
-
     it('start', () => {
       const {error} = validateHeaderAndEvent({title: 'foo', uid: 'foo'})
       expect(error.errors.some(p => p === 'start is a required field')).to.be.true
@@ -31,6 +24,33 @@ describe('.validateHeaderAndEvent', () => {
         end: [2018, 12, 1, 11, 45]
       })
       expect(error).to.exist
+    })
+  })
+
+  describe('date arrays', () => {
+    it('checks each date part against its own position, even when the value repeats', () => {
+      for (const start of [[2026, 12, 24, 24, 0], [2026, 12, 31, 31, 0], [2026, 12, 25, 12, 2026]]) {
+        const {error} = validateHeaderAndEvent({ start })
+        expect(error.errors.some(p => /^start\[[34]\] must be between/.test(p))).to.be.true
+      }
+    })
+
+    it('allows minutes up to 59', () => {
+      expect(validateHeaderAndEvent({ start: [2026, 12, 25, 10, 59] }).error).to.be.null
+      const {error} = validateHeaderAndEvent({ start: [2026, 12, 25, 10, 60] })
+      expect(error.errors).to.include('start[4] must be between 0 and 59')
+    })
+
+    it('allows second 60 for a leap second', () => {
+      expect(validateHeaderAndEvent({ start: [2026, 12, 31, 23, 59, 60] }).error).to.be.null
+      const {error} = validateHeaderAndEvent({ start: [2026, 12, 31, 23, 59, 61] })
+      expect(error.errors).to.include('start[5] must be between 0 and 60')
+    })
+
+    it('allows at most six parts', () => {
+      expect(validateHeaderAndEvent({ start: [2026, 12, 25, 10, 30, 15] }).error).to.be.null
+      const {error} = validateHeaderAndEvent({ start: [2026, 12, 25, 10, 30, 15, 500] })
+      expect(error.errors).to.include('start field must have less than or equal to 6 items')
     })
   })
 
