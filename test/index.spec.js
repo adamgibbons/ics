@@ -67,6 +67,15 @@ describe('ics', () => {
       expect(value).to.contain('END:VCALENDAR')
     })
 
+    it('writes the refresh interval once before the first event', () => {
+      const { error, value } = createEvents([validAttributes, validAttributes2])
+      expect(error).to.be.null
+      const lines = value.split('\r\n')
+      const interval = 'REFRESH-INTERVAL;VALUE=DURATION:PT1H'
+      expect(lines.filter(line => line.startsWith('REFRESH-INTERVAL'))).to.deep.equal([interval])
+      expect(lines.indexOf(interval)).to.be.lessThan(lines.indexOf('BEGIN:VEVENT'))
+    })
+
     describe('when no callback is provided', () => {
       it('returns an iCal string and a null error when passed valid events', () => {
         const { error, value } = createEvents([validAttributes, validAttributes2, validAttributes3])

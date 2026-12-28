@@ -18,6 +18,7 @@ describe('pipeline.formatHeader', () => {
     expect(formattedHeader).to.contain('BEGIN:VCALENDAR')
     expect(formattedHeader).to.contain('VERSION:2.0')
     expect(formattedHeader).to.contain('PRODID:adamgibbons/ics')
+    expect(formattedHeader).to.contain('X-PUBLISHED-TTL:PT1H\r\nREFRESH-INTERVAL;VALUE=DURATION:PT1H\r\n')
   })
   it('writes a product id', () => {
     const header = buildHeader({ productId: 'productId'})

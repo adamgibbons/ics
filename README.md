@@ -53,6 +53,7 @@ ics.createEvent(event, (error, value) => {
 // PRODID:adamgibbons/ics
 // METHOD:PUBLISH
 // X-PUBLISHED-TTL:PT1H
+// REFRESH-INTERVAL;VALUE=DURATION:PT1H
 // BEGIN:VEVENT
 // UID:S8h0Vj7mTB74p9vt5pQzJ
 // SUMMARY:Bolder Boulder
@@ -131,6 +132,7 @@ console.log(value)
 // PRODID:adamgibbons/ics
 // METHOD:PUBLISH
 // X-PUBLISHED-TTL:PT1H
+// REFRESH-INTERVAL;VALUE=DURATION:PT1H
 // BEGIN:VEVENT
 // UID:pP83XzQPo5RlvjDCMIINs
 // SUMMARY:Lunch
@@ -226,6 +228,7 @@ console.log(ics.createEvents(events).value)
 // PRODID:myCalendarId
 // METHOD:PUBLISH
 // X-PUBLISHED-TTL:PT1H
+// REFRESH-INTERVAL;VALUE=DURATION:PT1H
 // BEGIN:VEVENT
 // UID:123@ics.com
 // SUMMARY:test here
