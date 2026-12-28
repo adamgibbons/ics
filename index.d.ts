@@ -69,11 +69,11 @@ export type ActionType = "audio" | "display" | "email";
 export type classificationType = "PUBLIC" | "PRIVATE" | "CONFIDENTIAL" | string;
 
 export type Alarm = {
-  action?: ActionType;
+  action: ActionType;
   description?: string;
   summary?: string;
   duration?: DurationObject;
-  trigger?: DurationObject | DateTime;
+  trigger: DurationObject | DateTime;
   repeat?: number;
   attachType?: string;
   attach?: string;
