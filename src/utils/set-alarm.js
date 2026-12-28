@@ -1,4 +1,4 @@
-import formatDate from './format-date'
+import formatDateTime from './format-date-time'
 import foldLine from './fold-line'
 import encodeNewLines from './encode-new-lines'
 import setSummary from './set-summary'
@@ -8,7 +8,7 @@ import formatDuration from './format-duration'
 function setTrigger (trigger) {
   let formattedString = ''
   if(Array.isArray(trigger) || typeof trigger === 'number' || typeof trigger === 'string') {
-    formattedString = `TRIGGER;VALUE=DATE-TIME:${encodeNewLines(formatDate(trigger))}\r\n`
+    formattedString = `TRIGGER;VALUE=DATE-TIME:${encodeNewLines(formatDateTime(trigger))}\r\n`
   } else {
     let alert = trigger.before ? '-' : ''
     formattedString = `TRIGGER:${encodeNewLines(alert+formatDuration(trigger))}\r\n`

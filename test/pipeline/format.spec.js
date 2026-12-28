@@ -402,6 +402,16 @@ describe('pipeline.formatEvent', () => {
     const result = formatEvent(event);
     expect(result).to.contain("RECURRENCE-ID:20230515T100000Z");
   });
+  it('writes a date-only timestamp, created, lastModified and alarm trigger as a date-time', () => {
+    const date = [2024, 5, 1]
+    const midnight = dayjs(new Date(2024, 4, 1)).utc().format('YYYYMMDDTHHmmss') + 'Z'
+    const event = buildEvent({ timestamp: date, created: date, lastModified: date, alarms: [{ action: 'display', trigger: date }] })
+    const formattedEvent = formatEvent(event)
+    expect(formattedEvent).to.contain(`DTSTAMP:${midnight}\r\n`)
+    expect(formattedEvent).to.contain(`CREATED:${midnight}\r\n`)
+    expect(formattedEvent).to.contain(`LAST-MODIFIED:${midnight}\r\n`)
+    expect(formattedEvent).to.contain(`TRIGGER;VALUE=DATE-TIME:${midnight}\r\n`)
+  })
   it('writes all-day exclusion dates and recurrence ID as dates', () => {
     const event = buildEvent({ start: [2024, 1, 8], recurrenceRule: 'FREQ=WEEKLY', exclusionDates: [[2024, 1, 15], [2024, 1, 22]], recurrenceId: [2024, 1, 29] })
     const formattedEvent = formatEvent(event)

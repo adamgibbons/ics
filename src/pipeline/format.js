@@ -11,6 +11,7 @@ import {
     foldLine
 } from '../utils'
 import encodeNewLines from '../utils/encode-new-lines'
+import formatDateTime from '../utils/format-date-time'
 import formatText from '../utils/format-text'
 
 export function formatHeader(attributes = {}) {
@@ -74,7 +75,7 @@ export function formatEvent(attributes = {}) {
   icsFormat += 'BEGIN:VEVENT\r\n'
   icsFormat += foldLine(`UID:${encodeNewLines(formatText(uid))}`) + '\r\n'
   icsFormat += title ? foldLine(`SUMMARY:${encodeNewLines(setSummary(title))}`) + '\r\n' : ''
-  icsFormat += foldLine(`DTSTAMP:${encodeNewLines(formatDate(timestamp))}`) + '\r\n'
+  icsFormat += foldLine(`DTSTAMP:${encodeNewLines(formatDateTime(timestamp))}`) + '\r\n'
 
   // All day events like anniversaries must be specified as VALUE type DATE
   icsFormat += foldLine(`DTSTART${start && start.length == 3 ? ";VALUE=DATE" : ""}:${encodeNewLines(formatDate(start, startOutputType || startType, startInputType))}`) + '\r\n'
@@ -97,8 +98,8 @@ export function formatEvent(attributes = {}) {
   icsFormat += busyStatus ? (foldLine(`X-MICROSOFT-CDO-BUSYSTATUS:${encodeNewLines(busyStatus)}`) + '\r\n') : ''
   icsFormat += transp ? (foldLine(`TRANSP:${encodeNewLines(transp)}`) + '\r\n') : ''
   icsFormat += classification ? (foldLine(`CLASS:${encodeNewLines(classification)}`) + '\r\n') : ''
-  icsFormat += created ? ('CREATED:' + encodeNewLines(formatDate(created)) + '\r\n') : ''
-  icsFormat += lastModified ? ('LAST-MODIFIED:' + encodeNewLines(formatDate(lastModified)) + '\r\n') : ''
+  icsFormat += created ? ('CREATED:' + encodeNewLines(formatDateTime(created)) + '\r\n') : ''
+  icsFormat += lastModified ? ('LAST-MODIFIED:' + encodeNewLines(formatDateTime(lastModified)) + '\r\n') : ''
   icsFormat += htmlContent ? (foldLine(`X-ALT-DESC;FMTTYPE=text/html:${encodeNewLines(formatText(htmlContent))}`) + '\r\n') : ''
   if (attendees) {
     attendees.forEach((attendee) => {
