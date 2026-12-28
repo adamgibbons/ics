@@ -28,6 +28,7 @@ export function formatHeader(attributes = {}) {
   icsFormat += method ? (foldLine(`METHOD:${encodeNewLines(method)}`) + '\r\n') : ''
   icsFormat += calName ? (foldLine(`X-WR-CALNAME:${encodeNewLines(formatText(calName))}`) + '\r\n') : ''
   icsFormat += `X-PUBLISHED-TTL:PT1H\r\n`
+  icsFormat += `REFRESH-INTERVAL;VALUE=DURATION:PT1H\r\n`
 
   return icsFormat
 }
