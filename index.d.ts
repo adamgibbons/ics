@@ -1,6 +1,7 @@
 export type DateTime = DateArray | number | string;
 
 export type DateArray =
+  | [number, number, number, number, number, number]
   | [number, number, number, number, number]
   | [number, number, number, number]
   | [number, number, number];
@@ -60,7 +61,7 @@ export type Attendee = Person & {
   scheduleAgent?: ScheduleAgent;
 };
 
-export type ActionType = "audio" | "display" | "email" | "procedure";
+export type ActionType = "audio" | "display" | "email";
 
 /**
  * This property defines the access classification for a calendar component.
@@ -157,6 +158,6 @@ export function createEventsAsync(
 ): Promise<ReturnObject>;
 
 export function convertTimestampToArray(
-  timestamp: Number,
-  inputType: String
+  timestamp: number,
+  inputType?: "local" | "utc"
 ): DateArray;
