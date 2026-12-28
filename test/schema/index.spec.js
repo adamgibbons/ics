@@ -3,6 +3,13 @@ import { validateHeaderAndEvent } from '../../src/schema'
 
 describe('.validateHeaderAndEvent', () => {
   describe('must have one and only one occurrence of', () => {
+    it('checks each date part against its own position, even when the value repeats', () => {
+      for (const start of [[2026, 12, 24, 24, 0], [2026, 12, 31, 31, 0], [2026, 12, 25, 12, 2026]]) {
+        const {error} = validateHeaderAndEvent({ start })
+        expect(error.errors.some(p => /^start\[[34]\] must be between/.test(p))).to.be.true
+      }
+    })
+
     it('start', () => {
       const {error} = validateHeaderAndEvent({title: 'foo', uid: 'foo'})
       expect(error.errors.some(p => p === 'start is a required field')).to.be.true

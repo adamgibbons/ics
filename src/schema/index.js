@@ -15,6 +15,9 @@ const emailSchema = yup.string().matches(emailRegex, {
   excludeEmptyString: true
 })
 
+// month, day, hour, minute, second, keyed by position in a date array
+const dateRanges = { 1: [1, 12], 2: [1, 31], 3: [0, 23], 4: [0, 60], 5: [0, 60] }
+
 const dateTimeSchema = ({ required }) => yup.lazy((value) => {
   if (typeof value === 'number') {
     return yup.number().integer().min(0)
@@ -26,19 +29,16 @@ const dateTimeSchema = ({ required }) => yup.lazy((value) => {
     return yup.mixed().oneOf([undefined])
   }
 
-  return yup.array().required().min(3).max(7).of(yup.lazy((item, options) => {
-    const itemIndex = options.parent.findIndex(
-      (element) => isNaN(element) || element === options.value
-    )
-    return [
-      yup.number().integer(),
-      yup.number().integer().min(1).max(12),
-      yup.number().integer().min(1).max(31),
-      yup.number().integer().min(0).max(23),
-      yup.number().integer().min(0).max(60),
-      yup.number().integer().min(0).max(60)
-    ][itemIndex]
-  }))
+  return yup.array().required().min(3).max(7).of(yup.number().integer()).test(function (date) {
+    // checked by position here: yup.lazy() does not tell an item its index
+    for (const [i, [min, max]] of Object.entries(dateRanges)) {
+      const n = date?.[i]
+      if (n < min || n > max) {
+        return this.createError({ path: `${this.path}[${i}]`, message: `\${path} must be between ${min} and ${max}` })
+      }
+    }
+    return true
+  })
   }
 )
 
