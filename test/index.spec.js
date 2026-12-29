@@ -52,6 +52,35 @@ describe('ics', () => {
       expect(error).to.be.null
       expect(value.split('\r\n')).to.include('DTSTAMP:20240110T083045Z')
     })
+
+    it('writes event attachments while keeping alarm attach unchanged', () => {
+      const { error, value } = createEvent({
+        ...validAttributes,
+        attachments: [
+          'https://example.com/agenda.pdf',
+          { url: 'https://example.com/slides.pdf', fmtType: 'application/pdf' },
+          { content: 'SGVsbG8=', fmtType: 'text/plain' }
+        ],
+        alarms: [{
+          action: 'audio',
+          trigger: { minutes: 15, before: true },
+          attach: 'ftp://example.com/pub/sounds/bell-01.aud'
+        }]
+      })
+      expect(error).to.be.null
+      const lines = value.split('\r\n')
+      expect(lines).to.include('ATTACH:https://example.com/agenda.pdf')
+      expect(lines).to.include('ATTACH;FMTTYPE=application/pdf:https://example.com/slides.pdf')
+      expect(lines).to.include('ATTACH;FMTTYPE=text/plain;ENCODING=BASE64;VALUE=BINARY:SGVsbG8=')
+      expect(lines).to.include('ATTACH;FMTTYPE=audio/basic:ftp://example.com/pub/sounds/bell-01.aud')
+
+      const invalid = createEvent({
+        ...validAttributes,
+        attachments: [{ url: 'https://example.com/a.pdf', content: 'SGVsbG8=' }]
+      })
+      expect(invalid.error).to.exist
+      expect(invalid.value).to.be.null
+    })
   })
 
   describe('.createEvents', () => {

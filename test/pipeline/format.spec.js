@@ -452,4 +452,42 @@ describe('pipeline.formatEvent', () => {
       else process.env.TZ = originalTZ
     }
   })
+  it('writes multiple attachments and omits ATTACH for an empty array', () => {
+    const event = buildEvent({
+      attachments: [
+        'https://example.com/agenda.pdf',
+        { url: 'https://example.com/slides.pdf', fmtType: 'application/pdf' },
+        { content: 'SGVsbG8=' },
+        { content: 'YWJj', fmtType: 'text/plain' }
+      ]
+    })
+    const formattedEvent = formatEvent(event)
+    expect(formattedEvent).to.contain('ATTACH:https://example.com/agenda.pdf\r\n')
+    expect(formattedEvent).to.contain('ATTACH;FMTTYPE=application/pdf:https://example.com/slides.pdf\r\n')
+    expect(formattedEvent).to.contain('ATTACH;ENCODING=BASE64;VALUE=BINARY:SGVsbG8=\r\n')
+    expect(formattedEvent).to.contain('ATTACH;FMTTYPE=text/plain;ENCODING=BASE64;VALUE=BINARY:YWJj\r\n')
+
+    const emptyAttachmentsEvent = buildEvent({ attachments: [] })
+    expect(formatEvent(emptyAttachmentsEvent)).to.not.contain('ATTACH')
+  })
+  it('folds long attachment URI and base64 lines to at most 75 octets without escaping folds', () => {
+    const longUrl = `https://example.com/${'path/'.repeat(25)}file.pdf`
+    const longBase64 = 'YWJj'.repeat(40)
+    const event = buildEvent({
+      attachments: [
+        { url: longUrl, fmtType: 'application/pdf' },
+        { content: longBase64, fmtType: 'application/octet-stream' }
+      ]
+    })
+    const formattedEvent = formatEvent(event)
+    const lines = formattedEvent.split('\r\n')
+    const max = Math.max(...lines.map((line) => Buffer.byteLength(line, 'utf8')))
+    expect(max).to.be.at.most(75)
+    expect(formattedEvent).to.contain('\r\n\t')
+    expect(formattedEvent).to.not.contain('\\n')
+
+    const unfolded = formattedEvent.replace(/\r\n\t/g, '')
+    expect(unfolded).to.contain(`ATTACH;FMTTYPE=application/pdf:${longUrl}\r\n`)
+    expect(unfolded).to.contain(`ATTACH;FMTTYPE=application/octet-stream;ENCODING=BASE64;VALUE=BINARY:${longBase64}\r\n`)
+  })
 })

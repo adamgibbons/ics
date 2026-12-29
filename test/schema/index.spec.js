@@ -349,5 +349,59 @@ describe('.validateHeaderAndEvent', () => {
       expect(event.value.alarms).to.be.an('array')
       expect(event.value.alarms[0]).to.have.all.keys('action', 'trigger')
     })
+
+    it('attachments', () => {
+      const event = (attachments) => ({
+        uid: 'foo',
+        start: [2018, 12, 1, 10, 30],
+        duration: {hours: 1},
+        attachments
+      })
+
+      expect(validateHeaderAndEvent(event([])).error).to.be.null
+      expect(validateHeaderAndEvent(event([
+        'https://example.com/agenda.pdf',
+        'https://example.com/doc;v=1',
+        { url: 'https://example.com/notes.pdf' },
+        { url: 'https://example.com/doc;v=1', fmtType: 'application/pdf' },
+        { url: 'https://example.com/notes.pdf', content: undefined },
+        { content: 'YQ==' },
+        { content: 'YWI=' },
+        { content: 'YWJj' },
+        { content: 'SGVsbG8=', fmtType: 'application/vnd.api+json' }
+      ])).error).to.be.null
+
+      const invalidCases = [
+        ['not-a-url'],
+        [{ url: 'not-a-url' }],
+        ['https://example.com/a.pdf\nX-INJECTED:1'],
+        [{ url: 'https://example.com/a.pdf\nX-INJECTED:1' }],
+        [''],
+        [{ content: 'abc' }],
+        [{ content: '====' }],
+        [{ content: 'ab!d' }],
+        [{ content: '' }],
+        [{ url: 'https://example.com/a.pdf', fmtType: 'text/plain;X=1' }],
+        [{ url: 'https://example.com/a.pdf', fmtType: 'text/plain\r\nX:1' }],
+        [{ url: 'https://example.com/a.pdf', fmtType: 'text/plain:foo' }],
+        [{ url: 'https://example.com/a.pdf', fmtType: '' }],
+        [{ url: 'https://example.com/a.pdf', fmtType: '+/+' }],
+        [{ url: 'https://example.com/a.pdf', fmtType: `${'a'.repeat(128)}/plain` }],
+        [{ url: 'https://example.com/a.pdf', content: 'SGVsbG8=' }],
+        [{ url: 'https://example.com/a.pdf', content: '' }],
+        [{}],
+        [{ url: 'https://example.com/a.pdf', filename: 'a.pdf' }],
+        [undefined],
+        [null],
+        [123],
+        [[]],
+        'https://example.com/a.pdf',
+        {}
+      ]
+
+      invalidCases.forEach((attachments) => {
+        expect(validateHeaderAndEvent(event(attachments)).error, String(attachments)).to.exist
+      })
+    })
   })
 })
