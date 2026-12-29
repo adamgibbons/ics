@@ -95,6 +95,38 @@ const alarmSchema = yup.object().shape({
   'iana-prop': yup.mixed()
 }).noUnknown()
 
+// RFC 4288/6838 §4.2 restricted-name syntax (max 127 chars per segment) so
+// FMTTYPE cannot inject `;` parameters, `:` values, or line breaks.
+const mediaTypeRegex = /^[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}\/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}$/
+const mediaTypeSchema = yup.string().matches(mediaTypeRegex, {
+  name: 'mediaType',
+  message: '${path} must be a valid media type',
+  excludeEmptyString: false
+})
+
+// Standard RFC 4648 padded base64 (non-empty, length multiple of 4).
+const base64Regex = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{4})$/
+
+const attachmentSchema = yup.lazy((value) => {
+  if (typeof value === 'string') {
+    return yup.string().matches(urlRegex)
+  }
+
+  return yup.object().shape({
+    url: yup.string().matches(urlRegex),
+    content: yup.string().matches(base64Regex, {
+      name: 'base64',
+      message: '${path} must be valid base64',
+      excludeEmptyString: false
+    }),
+    fmtType: mediaTypeSchema
+  }).defined().noUnknown().test(
+    'xor',
+    'attachment must have url or content (but not both)',
+    (v) => !v || (v.url !== undefined) !== (v.content !== undefined)
+  )
+})
+
 const headerShape = {
   productId: yup.string(),
   method: yup.string(),
@@ -125,6 +157,7 @@ const eventShape = {
   categories: yup.array().of(yup.string()),
   organizer: organizerSchema,
   attendees: yup.array().of(contactSchema),
+  attachments: yup.array().of(attachmentSchema),
   alarms: yup.array().of(alarmSchema),
   recurrenceRule: yup.string(),
   busyStatus: yup.string().matches(/^(TENTATIVE|FREE|BUSY|OOF)$/i),

@@ -1,5 +1,6 @@
 import {
     setAlarm,
+    setAttachment,
     setContact,
     setOrganizer,
     formatDate,
@@ -59,6 +60,7 @@ export function formatEvent(attributes = {}) {
     categories,
     organizer,
     attendees,
+    attachments,
     alarms,
     recurrenceRule,
     exclusionDates,
@@ -109,6 +111,11 @@ export function formatEvent(attributes = {}) {
   icsFormat += recurrenceRule ? foldLine(`RRULE:${encodeNewLines(recurrenceRule)}`) + '\r\n' : ''
   icsFormat += exclusionDates ? foldLine(`EXDATE${exclusionDates.every((a) => a.length === 3) ? ";VALUE=DATE" : ""}:${encodeNewLines(exclusionDates.map((a) => formatDate(a, startOutputType || startType, startInputType)).join(','))}`) + '\r\n': ''
   icsFormat += duration ? foldLine(`DURATION:${formatDuration(duration)}`) + '\r\n' : ''
+  if (attachments) {
+    attachments.forEach((attachment) => {
+      icsFormat += foldLine(encodeNewLines(setAttachment(attachment))) + '\r\n'
+    })
+  }
   if (alarms) {
     alarms.forEach((alarm) => {
       icsFormat += setAlarm(alarm)
