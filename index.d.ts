@@ -79,6 +79,11 @@ export type Alarm = {
   attach?: string;
 };
 
+export type Attachment =
+  | string
+  | { url: string; content?: never; fmtType?: string }
+  | { content: string; url?: never; fmtType?: string };
+
 export type HeaderAttributes = {
   productId?: string;
   method?: string;
@@ -110,6 +115,7 @@ export type EventAttributes = {
   attendees?: Attendee[];
 
   categories?: string[];
+  attachments?: Attachment[];
   alarms?: Alarm[];
 
   productId?: HeaderAttributes["productId"];
