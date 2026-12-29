@@ -55,6 +55,13 @@ describe('ics', () => {
   })
 
   describe('.createEvents', () => {
+    it('writes the attendee of an email alarm in every event', () => {
+      const alarms = [{ action: 'email', trigger: { minutes: 10, before: true }, attendee: { name: 'Bob', email: 'bob@example.com' } }]
+      const { error, value } = createEvents([{ ...validAttributes, alarms }, { ...validAttributes, alarms }])
+      expect(error).to.be.null
+      expect(value.match(/ATTENDEE;CN="Bob":mailto:bob@example\.com/g)).to.have.length(2)
+    })
+
     it('returns an error when no arguments are passed', () => {
       const events = createEvents()
       expect(events.error).to.exist
