@@ -52,6 +52,12 @@ describe('ics', () => {
       expect(error).to.be.null
       expect(value.split('\r\n')).to.include('DTSTAMP:20240110T083045Z')
     })
+
+    it('generates a UID when the uid is undefined', () => {
+      const { error, value } = createEvent({ ...validAttributes, uid: undefined })
+      expect(error).to.be.null
+      expect(value).to.match(/^UID:\S+\r$/m)
+    })
   })
 
   describe('.createEvents', () => {
