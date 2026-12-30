@@ -11,6 +11,10 @@ describe('pipeline.buildHeader properties', () => {
       const header = buildHeader({ productId: 'productId' })
       expect(header.productId).to.equal('productId')
     })
+    it('sets the default when the productId is undefined', () => {
+      const header = buildHeader({ productId: undefined })
+      expect(header.productId).to.equal('adamgibbons/ics')
+    })
   })
   describe('method', () => {
     it('sets a default', () => {
@@ -43,6 +47,10 @@ describe('pipeline.buildEvent properties', () => {
     it('sets a product id', () => {
       const event = buildEvent({ uid: 'myuid' })
       expect(event.uid).to.equal('myuid')
+    })
+    it('sets a default when the uid is undefined', () => {
+      const event = buildEvent({ uid: undefined })
+      expect(event.uid).to.be.a('string').that.is.not.empty
     })
   })
   describe('sequence', () => {
