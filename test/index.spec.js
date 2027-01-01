@@ -193,6 +193,16 @@ describe('ics', () => {
         url: "http://localhost:8080",
       },
       {
+        result: true,
+        condition: "urls with capital letters in the host",
+        url: "https://Example.COM/Path",
+      },
+      {
+        result: true,
+        condition: "urls with capital letters in the scheme",
+        url: "HTTPS://example.com",
+      },
+      {
         result: false,
         condition: "urls that start with www",
         url: "www.domain.com",
